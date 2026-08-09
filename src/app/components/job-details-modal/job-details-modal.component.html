@@ -1,0 +1,138 @@
+@if (isOpen() && job()) {
+  <div class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="fixed inset-0" (click)="closeModal.emit()"></div>
+
+    <div class="relative bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden z-10 my-8">
+
+      <!-- Header -->
+      <div class="px-6 py-5 bg-slate-50 border-b border-slate-200 flex items-start justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <!-- Stage badge + switcher -->
+            <div class="relative inline-block">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border cursor-pointer"
+                [class]="STAGE_CONFIGS[job()!.stage].badgeBg">
+                <span class="w-2.5 h-2.5 rounded-full" [class]="STAGE_CONFIGS[job()!.stage].dotColor"></span>
+                <span>{{ job()!.stage }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 opacity-60 ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </div>
+              <select [value]="job()!.stage" (change)="onChangeStage($event)"
+                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-xs" title="Alterar etapa">
+                @for (s of ALL_STAGES; track s) {
+                  <option [value]="s">Mudar para: {{ s }}</option>
+                }
+              </select>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">{{ relativeTime(job()!.appliedDate) }}</span>
+          </div>
+
+          <h2 class="text-xl font-extrabold text-slate-900 leading-snug">{{ job()!.title }}</h2>
+          <div class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span>{{ job()!.company }}</span>
+          </div>
+        </div>
+
+        <button (click)="closeModal.emit()"
+          class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+
+        <!-- Metadata pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Data Inscrição</span>
+            <p class="text-xs font-bold text-slate-800">{{ formatDate(job()!.appliedDate) }}</p>
+          </div>
+          @if (job()!.workMode) {
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1">
+              <span class="text-[10px] font-bold uppercase text-slate-400">Modalidade</span>
+              <p class="text-xs font-bold text-slate-800">{{ job()!.workMode }}</p>
+            </div>
+          }
+          @if (job()!.location) {
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1">
+              <span class="text-[10px] font-bold uppercase text-slate-400">Localização</span>
+              <p class="text-xs font-bold text-slate-800 truncate">{{ job()!.location }}</p>
+            </div>
+          }
+          @if (job()!.salary) {
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1 col-span-2 sm:col-span-1">
+              <span class="text-[10px] font-bold uppercase text-slate-400">Faixa Salarial</span>
+              <p class="text-xs font-bold text-emerald-700">{{ job()!.salary }}</p>
+            </div>
+          }
+        </div>
+
+        <!-- Link banner -->
+        @if (job()!.link) {
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center justify-between gap-3">
+            <div class="space-y-0.5 truncate">
+              <span class="text-[11px] font-bold uppercase text-blue-800">Link Oficial da Vaga</span>
+              <p class="text-xs text-blue-900/80 font-medium truncate">{{ job()!.link }}</p>
+            </div>
+            <a [href]="safeUrl(job()!.link)" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all shrink-0">
+              Acessar Vaga
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+            </a>
+          </div>
+        }
+
+        <!-- Description -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Descrição & Observações</h4>
+          @if (job()!.description) {
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+              {{ job()!.description }}
+            </div>
+          } @else {
+            <p class="text-xs text-slate-400 italic bg-slate-50 p-4 rounded-xl">
+              Nenhuma descrição fornecida para esta vaga.
+            </p>
+          }
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <button (click)="onDelete()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+          </svg>
+          Excluir Vaga
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button (click)="closeModal.emit()"
+            class="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer">
+            Fechar
+          </button>
+          <button (click)="onEdit()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition-all cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Editar Vaga
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

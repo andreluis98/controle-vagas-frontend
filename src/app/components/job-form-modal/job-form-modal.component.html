@@ -1,0 +1,144 @@
+@if (isOpen()) {
+  <div class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="fixed inset-0" (click)="closeModal.emit()"></div>
+
+    <div class="relative bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden z-10 my-8">
+
+      <!-- Header -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+            </svg>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900">
+            {{ jobToEdit() ? 'Editar Candidatura' : 'Cadastrar Nova Vaga' }}
+          </h2>
+        </div>
+        <button (click)="closeModal.emit()" [disabled]="isSaving()"
+          class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer disabled:opacity-50">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Form -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+
+        <!-- Title & Company -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-slate-700">Nome da Vaga / Cargo <span class="text-rose-500">*</span></label>
+            <input type="text" formControlName="title" placeholder="Ex: Desenvolvedor Frontend Angular"
+              class="w-full px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border bg-slate-50 focus:bg-white focus:ring-2 outline-none transition-all"
+              [class.border-rose-400]="getError('title')"
+              [class.border-slate-300]="!getError('title')"/>
+            @if (getError('title')) {
+              <p class="text-[11px] text-rose-500 font-medium">{{ getError('title') }}</p>
+            }
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-slate-700">Empresa <span class="text-rose-500">*</span></label>
+            <input type="text" formControlName="company" placeholder="Ex: Nubank, iFood..."
+              class="w-full px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border bg-slate-50 focus:bg-white focus:ring-2 outline-none transition-all"
+              [class.border-rose-400]="getError('company')"
+              [class.border-slate-300]="!getError('company')"/>
+            @if (getError('company')) {
+              <p class="text-[11px] text-rose-500 font-medium">{{ getError('company') }}</p>
+            }
+          </div>
+        </div>
+
+        <!-- Date & Stage -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-slate-700">Data da Inscrição <span class="text-rose-500">*</span></label>
+            <input type="date" formControlName="appliedDate" [max]="todayStr"
+              class="w-full px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all cursor-pointer"
+              [class.border-rose-400]="getError('appliedDate')"/>
+            @if (getError('appliedDate')) {
+              <p class="text-[11px] text-rose-500 font-medium">{{ getError('appliedDate') }}</p>
+            }
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-slate-700">Etapa Atual <span class="text-rose-500">*</span></label>
+            <select formControlName="stage"
+              class="w-full px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all cursor-pointer">
+              @for (s of ALL_STAGES; track s) {
+                <option [value]="s">{{ s }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- Link -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-700">Link da Vaga</label>
+          <input type="url" formControlName="link" placeholder="https://linkedin.com/jobs/view/..."
+            class="w-full px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"/>
+          @if (getError('link')) {
+            <p class="text-[11px] text-rose-500 font-medium">{{ getError('link') }}</p>
+          }
+        </div>
+
+        <!-- Work Mode / Salary / Location -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-slate-600">Modalidade</label>
+            <select formControlName="workMode"
+              class="w-full px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-slate-50 focus:bg-white outline-none cursor-pointer">
+              <option value="Remoto">Remoto</option>
+              <option value="Híbrido">Híbrido</option>
+              <option value="Presencial">Presencial</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-slate-600">Salário / Faixa (opcional)</label>
+            <input type="text" formControlName="salary" placeholder="Ex: R$ 8.000"
+              class="w-full px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-slate-50 focus:bg-white outline-none"/>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-slate-600">Localização (opcional)</label>
+            <input type="text" formControlName="location" placeholder="Ex: São Paulo, SP"
+              class="w-full px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-slate-50 focus:bg-white outline-none"/>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-700">Descrição / Requisitos / Anotações</label>
+          <textarea rows="4" formControlName="description"
+            placeholder="Cole aqui a descrição da vaga, tecnologias exigidas, pré-requisitos ou observações..."
+            class="w-full px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-y"></textarea>
+        </div>
+
+        <!-- Footer -->
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" (click)="closeModal.emit()" [disabled]="isSaving()"
+            class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer disabled:opacity-50">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="isSaving()"
+            class="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2">
+            @if (isSaving()) {
+              <!-- Spinner -->
+              <svg class="animate-spin w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+              </svg>
+              Salvando...
+            } @else {
+              {{ jobToEdit() ? 'Salvar Alterações' : 'Cadastrar Vaga' }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
