@@ -1,59 +1,101 @@
-# ControleDeVagasFrontend
+# Controle de Vagas — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.27.
+SPA em **Angular** para acompanhamento de candidaturas a vagas de emprego
+(etapas do processo seletivo) e status profissional (empregado/desempregado,
+com cálculo de dias sem trabalhar). Consome a API REST do backend em Spring
+Boot: [controle-vagas-backend](https://github.com/andreluis98/controle-vagas-backend).
 
-## Development server
+> **Status:** projeto recém-criado via Angular CLI, com Tailwind CSS
+> configurado. A integração com a API do backend ainda está em desenvolvimento.
 
-To start a local development server, run:
+## Stack
+
+- Angular 19
+- TypeScript
+- Tailwind CSS
+- Angular CLI
+
+## Pré-requisitos
+
+- Node.js (versão compatível com Angular 19 — LTS mais recente recomendada)
+- Angular CLI: `npm install -g @angular/cli`
+
+## Instalação
+
+```bash
+npm install
+```
+
+## Servidor de desenvolvimento
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Acesse `http://localhost:4200/`. A aplicação recarrega automaticamente a cada
+alteração nos arquivos-fonte.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Build
 
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Os artefatos de build são gerados em `dist/`. O build de produção já sai
+otimizado por padrão.
 
-## Running unit tests
+## Testes
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Testes unitários (Karma):
 
 ```bash
 ng test
 ```
 
-## Running end-to-end tests
+Testes end-to-end: o projeto ainda não tem um framework configurado — a
+escolha (Cypress, Playwright, etc.) fica em aberto.
 
-For end-to-end (e2e) testing, run:
+## Geração de código
+
+Para gerar novos componentes, serviços, etc., usando os schematics do Angular
+CLI:
 
 ```bash
-ng e2e
+ng generate component nome-do-componente
+ng generate service nome-do-servico
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Lista completa de schematics disponíveis:
 
-## Additional Resources
+```bash
+ng generate --help
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Integração com o backend
+
+A API roda em `http://localhost:8080` (backend Spring Boot, repositório
+[controle-vagas-backend](https://github.com/andreluis98/controle-vagas-backend)).
+CORS já está liberado no backend para `http://localhost:4200` (porta padrão
+do `ng serve`).
+
+Endpoints principais que o front vai consumir:
+
+| Recurso              | Rota base                    |
+|-----------------------|-------------------------------|
+| Vagas                 | `http://localhost:8080/api/jobs` |
+| Status de emprego     | `http://localhost:8080/api/employment-status` |
+
+Contrato completo dos endpoints, campos e regras de validação está
+documentado no README do [repositório do backend](https://github.com/andreluis98/controle-vagas-backend).
+
+## Estrutura planejada
+
+- `HttpClient` para consumo da API (services com `@Injectable`)
+- Interfaces TypeScript espelhando o contrato de dados do backend (`Job`,
+  `JobStage`, `EmploymentStatus`)
+- Tratamento de erros da API (400/404) exibido de forma amigável na UI
+
+## Recursos adicionais
+
+Para mais informações sobre o Angular CLI, incluindo referência completa de
+comandos, consulte a [documentação oficial](https://angular.dev/tools/cli).
